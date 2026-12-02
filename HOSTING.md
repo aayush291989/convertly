@@ -35,7 +35,7 @@ Paste the link into any chat. On iPhone, Android or a computer, it opens straigh
 |---|---|---|---|
 | Pictures to PDF, JPEG, PNG | ✓ | ✓ | ✓ |
 | WEBP output | iOS 17+ | ✓ | ✓ |
-| HEIC photos from the iPhone camera | ✓ (Safari reads them) | Usually changed to JPEG when picked | Safari ✓, Chrome ✗ |
+| HEIC photos (iPhone and many Android cameras) | ✓ | ✓ | ✓ |
 | Edit photos | ✓ | ✓ | ✓ |
 | Merge PDFs, PDF to pictures | ✓ | ✓ | ✓ |
 | Video convert | ✓ (saves MP4) | ✓ (MP4 or WEBM) | ✓ |

@@ -40,20 +40,39 @@ export const isImage = f => f.type.startsWith('image/') || isHeic(f);
 export const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 export const isVideo = f => f.type.startsWith('video/') || /\.(mov|mp4|m4v|webm|mkv|avi|3gp)$/i.test(f.name);
 
-/** Decodes a picture file. Browsers apply the camera's rotation automatically. */
-export function loadImage(file) {
+/** Decodes a picture file. Browsers apply the camera's rotation automatically.
+ *  HEIC photos (iPhone camera) open natively in Safari; elsewhere they are decoded with libheif. */
+export async function loadImage(file) {
+  try { return await openAsImage(file); }
+  catch (e) {
+    if (!isHeic(file) && !(await looksHeic(file))) throw new Error(`${file.name} couldn’t be opened as a picture.`);
+  }
+  try { return { ...(await openAsImage(await heicToJpeg(file))), converted: true }; }
+  catch { throw new Error(`${file.name}: this HEIC photo couldn’t be opened. It may be damaged, or too large for this device.`); }
+}
+function openAsImage(blob) {
   return new Promise((res, rej) => {
-    const url = URL.createObjectURL(file);
+    const url = URL.createObjectURL(blob);
     const img = new Image();
     img.onload = () => res({ img, url, w: img.naturalWidth, h: img.naturalHeight });
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      rej(new Error(isHeic(file)
-        ? `${file.name}: this browser can’t open HEIC photos. Use Safari, or convert on an iPhone first.`
-        : `${file.name} couldn’t be opened as a picture.`));
-    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode')); };
     img.src = url;
   });
+}
+async function looksHeic(file) {   // some phones send HEIC with a .jpg name or no type
+  const head = new TextDecoder('latin1').decode(new Uint8Array(await file.slice(4, 12).arrayBuffer()));
+  return /^ftyp(hei[cxsm]|hev[cxm]|mif1|msf1)/.test(head);
+}
+const heicCache = new WeakMap();
+let heicLib;
+function heicToJpeg(file) {
+  if (!heicCache.has(file)) {
+    heicLib ||= import('../vendor/heic-to.min.js');
+    const job = heicLib.then(({ heicTo }) => heicTo({ blob: file, type: 'image/jpeg', quality: 0.95 }));
+    job.catch(() => heicCache.delete(file));
+    heicCache.set(file, job);
+  }
+  return heicCache.get(file);
 }
 
 // Phones (especially iPhone) refuse canvases above ~16.7 million pixels.

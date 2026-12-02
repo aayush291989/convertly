@@ -50,7 +50,11 @@ async function add(files) {
     if (items.some(i => i.file.name === file.name && i.file.size === file.size)) continue;
     const item = { file, url: URL.createObjectURL(file), w: 0, h: 0, state: '' };
     items.push(item);
-    loadImage(file).then(({ w, h, url }) => { item.w = w; item.h = h; URL.revokeObjectURL(url); render(); })
+    loadImage(file).then(({ w, h, url, converted }) => {
+      item.w = w; item.h = h;
+      if (converted) { URL.revokeObjectURL(item.url); item.url = url; } else URL.revokeObjectURL(url);   // HEIC: show the decoded copy
+      render();
+    })
       .catch(e => { item.state = e.message; render(); });
   }
   render();

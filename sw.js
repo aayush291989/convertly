@@ -1,5 +1,5 @@
 // Offline support: keep the app's files on the device. Bump VERSION when files change.
-const VERSION = 'convertly-v2';
+const VERSION = 'convertly-v3';
 const FILES = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'js/app.js', 'js/util.js', 'js/images.js', 'js/editor.js', 'js/pdftools.js', 'js/video.js',
