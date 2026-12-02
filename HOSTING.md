@@ -47,4 +47,4 @@ Paste the link into any chat. On iPhone, Android or a computer, it opens straigh
 
 ## Updating
 
-After you change any files, add an entry at the top of `js/changes.js` (it appears in the app under **What’s new**), and open `sw.js` and bump `VERSION` (for example `convertly-v7`). Then upload again. People's saved copies refresh the next time they open the link.
+After you change any files, open `sw.js` and bump `VERSION` (for example `convertly-v2`). Then upload again. People's saved copies refresh the next time they open the link.

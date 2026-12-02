@@ -45,21 +45,6 @@ dialog.adj::backdrop{background:#0d0e10}
 .tool-b:hover{background:#25272b}
 .tool-b svg{width:24px;height:24px}
 
-/* what's new */
-.news{display:inline-flex;align-items:center;gap:6px;position:relative;flex:none;margin-left:auto}
-.news svg{flex:none;width:18px;height:18px;color:var(--brand)}
-.news .dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 2px var(--card)}
-.news-sheet{width:min(520px,calc(100vw - 32px))}
-.news-sheet form{display:flex;flex-direction:column;max-height:calc(100dvh - 120px)}
-.news-list{overflow:auto;margin:0 -4px 16px;padding:0 4px}
-.news-list section{padding:14px 0;border-top:1px solid var(--line)}
-.news-list section:first-child{border-top:0;padding-top:0}
-.news-list h3{margin:0 0 6px;font-size:16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.news-list .ver{font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 8px}
-.news-list time{font-size:13px;font-weight:400;color:var(--muted)}
-.news-list .new{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brand-ink);background:var(--brand);border-radius:999px;padding:2px 7px}
-.news-list ul{margin:0;padding-left:20px;display:grid;gap:5px;font-size:15px}
-
 /* install */
 .install{display:inline-flex;align-items:center;gap:6px;flex:none}.install svg{flex:none;width:18px;height:18px}
 .sheet{border:0;border-radius:18px;padding:22px;max-width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
@@ -213,9 +198,7 @@ background-size:100% 1px,100% 1px,1px 100%,1px 100%;background-position:0 33.33%
 }
 @media (max-width:760px){
   body{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
-  .top{padding-bottom:10px;flex-wrap:nowrap;gap:8px}
-  .news span{display:none}
-  .news{padding:6px 10px}
+  .top{padding-bottom:10px;flex-wrap:nowrap}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;border-radius:0;border:0;border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom));
     background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);height:calc(var(--tabh) + env(safe-area-inset-bottom))}
   .tabs a{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:6px 0;justify-content:center}
