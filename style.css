@@ -12,6 +12,16 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacS
 button,input,select{font:inherit;color:inherit}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
+/* install */
+.install{display:inline-flex;align-items:center;gap:6px;flex:none}.install svg{flex:none;width:18px;height:18px}
+.sheet{border:0;border-radius:18px;padding:22px;max-width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.sheet::backdrop{background:rgba(0,0,0,.45)}
+.sheet h2{margin:0 0 12px;font-size:19px}
+.sheet ol{margin:0 0 12px;padding-left:22px;display:grid;gap:8px}
+.sheet .muted{color:var(--muted);font-size:14px;margin:0 0 16px}
+.sheet .btn{width:100%}
+.sheet b{white-space:nowrap}
+
 /* header + tabs */
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
 padding:max(14px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 14px max(4vw,16px,env(safe-area-inset-left));max-width:1280px;margin:0 auto}
@@ -155,7 +165,7 @@ background-size:100% 1px,100% 1px,1px 100%,1px 100%;background-position:0 33.33%
 }
 @media (max-width:760px){
   body{padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
-  .top{padding-bottom:10px}
+  .top{padding-bottom:10px;flex-wrap:nowrap}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;border-radius:0;border:0;border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom));
     background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);height:calc(var(--tabh) + env(safe-area-inset-bottom))}
   .tabs a{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:6px 0;justify-content:center}

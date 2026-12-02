@@ -41,3 +41,30 @@ addEventListener('drop', e => {
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+// "Install app": Chrome's own prompt when it offers one, otherwise steps for this device.
+const installBtn = $('#install');
+if (installBtn) {
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const ua = navigator.userAgent;
+const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let deferred = null;
+if (!standalone) installBtn.hidden = false;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; installBtn.hidden = false; });
+addEventListener('appinstalled', () => { installBtn.hidden = true; deferred = null; });
+installBtn.onclick = async () => {
+  if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; return; }
+  const share = '<b>Share</b> <svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+  let steps;
+  if (ios && /CriOS/.test(ua)) steps = [`Tap ${share} in the address bar (top right).`, 'Scroll down and tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.'];
+  else if (ios && !/Safari/.test(ua) || ios && /FxiOS|EdgiOS/.test(ua)) steps = ['Open this page in <b>Safari</b> or <b>Chrome</b>.', `Tap ${share}.`, 'Tap <b>Add to Home Screen</b>.'];
+  else if (ios) steps = [`Tap ${share} at the bottom of the screen (or top right on iPad).`, 'Scroll down and tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.'];
+  else if (/Android/.test(ua)) steps = ['Tap <b>⋮</b> at the top right of Chrome.', 'Tap <b>Add to Home screen</b> (or <b>Install app</b>).', 'Tap <b>Install</b> or <b>Add</b>.'];
+  else if (/Edg\//.test(ua)) steps = ['Click <b>…</b> at the top right of Edge.', 'Choose <b>Apps</b> → <b>Install this site as an app</b>.'];
+  else if (/Chrome\//.test(ua)) steps = ['Click the install icon at the right end of the address bar, if you see it.', 'Or click <b>⋮</b> → <b>Cast, save and share</b> → <b>Install page as app…</b>', 'Click <b>Install</b>.'];
+  else if (/Safari/.test(ua)) steps = ['In Safari, choose <b>File</b> → <b>Add to Dock…</b>', 'Click <b>Add</b>.'];
+  else steps = ['Open this page in <b>Chrome</b>, <b>Edge</b> or <b>Safari</b> to install it.', 'You can also just bookmark it: everything works in the browser too.'];
+  $('#ih-steps').innerHTML = steps.map(s => `<li>${s}</li>`).join('');
+  $('#install-help').showModal();
+};
+}

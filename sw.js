@@ -1,5 +1,5 @@
 // Offline support: keep the app's files on the device. Bump VERSION when files change.
-const VERSION = 'convertly-v1';
+const VERSION = 'convertly-v2';
 const FILES = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'js/app.js', 'js/util.js', 'js/images.js', 'js/editor.js', 'js/pdftools.js', 'js/video.js',
@@ -17,7 +17,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(fetch(req).then(res => {
+  // Always check the server for a newer copy, so page and scripts never get out of step.
+  e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
     return res;
   }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
