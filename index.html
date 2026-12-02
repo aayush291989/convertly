@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Convertly</title>
+<meta name="description" content="Convert photos to PDF, JPEG or PNG, edit pictures, merge PDFs and convert videos. Free, private: your files never leave your device.">
+<meta name="theme-color" content="#ff540d">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Convertly">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" width="34" height="34">
+    <div>
+      <h1>Convertly</h1>
+      <p>Your files never leave this device.</p>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Tools">
+    <a href="#images" data-tab="images"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="15" height="13" rx="2"/><path d="M6 15l3.5-4 3 3 2-2 3.5 3"/><path d="M21 8v11a2 2 0 0 1-2 2H7"/></svg><span>Convert</span></a>
+    <a href="#edit" data-tab="edit"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Edit</span></a>
+    <a href="#pdf" data-tab="pdf"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>PDF</span></a>
+    <a href="#video" data-tab="video"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg><span>Video</span></a>
+  </nav>
+</header>
+
+<main>
+  <!-- CONVERT IMAGES -->
+  <section class="tool" id="tool-images" hidden>
+    <div class="work">
+      <div class="drop" id="img-drop">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="38" height="30" rx="4" class="d1"/><rect x="16" y="20" width="38" height="30" rx="4" class="d2"/><circle cx="44" cy="29" r="4" class="d3"/><path d="M16 46l11-13 9 9 6-5 12 9v0a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4z" class="d3"/></svg>
+        <h2>Convert pictures</h2>
+        <p>Turn photos into one PDF, or into JPEG, PNG or WEBP. Add as many as you like.</p>
+        <button class="btn primary" data-pick>Choose pictures</button>
+        <input type="file" accept="image/*,.heic,.heif" multiple hidden>
+      </div>
+      <div class="list-wrap" hidden>
+        <div class="list-head">
+          <b class="count"></b>
+          <div class="row">
+            <button class="btn sm" data-sort>Sort A–Z</button>
+            <button class="btn sm" data-add>Add more</button>
+            <button class="btn sm ghost" data-clear>Clear</button>
+          </div>
+        </div>
+        <ul class="files" id="img-list"></ul>
+      </div>
+    </div>
+    <aside class="panel">
+      <label class="field">Convert to
+        <select id="img-format"></select>
+      </label>
+      <p class="hint" id="img-hint"></p>
+      <div id="img-pdf" class="group" hidden>
+        <label class="field">Make
+          <select id="img-pdf-mode">
+            <option value="one">One PDF with all pictures</option>
+            <option value="each">A PDF for each picture</option>
+          </select>
+        </label>
+        <label class="field">Page size
+          <select id="img-page">
+            <option value="a4">A4</option>
+            <option value="letter">US Letter</option>
+            <option value="legal">US Legal</option>
+            <option value="fit">Same as picture</option>
+          </select>
+        </label>
+        <label class="field" id="img-orient-row">Orientation
+          <select id="img-orient">
+            <option value="auto">Auto</option>
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </label>
+        <div class="field">Margin
+          <div class="seg" id="img-margin">
+            <button type="button" data-v="0">None</button>
+            <button type="button" data-v="18" aria-pressed="true">Small</button>
+            <button type="button" data-v="40">Large</button>
+          </div>
+        </div>
+        <label class="field" id="img-name-row">File name
+          <input type="text" id="img-name" placeholder="Pictures" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <label class="field" id="img-q-row">Quality <output id="img-q-val">85%</output>
+        <input type="range" id="img-q" min="30" max="100" value="85">
+      </label>
+      <label class="field">Longest side
+        <select id="img-size">
+          <option value="0">Keep original</option>
+          <option value="4000">4000 px</option>
+          <option value="3000">3000 px</option>
+          <option value="2048">2048 px</option>
+          <option value="1600">1600 px</option>
+          <option value="1280">1280 px</option>
+          <option value="1080">1080 px</option>
+          <option value="800">800 px</option>
+        </select>
+      </label>
+      <button class="btn primary go" id="img-go" disabled>Convert</button>
+      <div class="progress" hidden><i></i></div>
+      <p class="status" role="status"></p>
+      <div class="results" hidden></div>
+    </aside>
+  </section>
+
+  <!-- EDIT IMAGE -->
+  <section class="tool" id="tool-edit" hidden>
+    <div class="work">
+      <div class="drop" id="ed-drop">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="12" width="44" height="40" rx="5" class="d1"/><path d="M10 40l12-12 10 10 7-6 15 12v4a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5z" class="d3"/><path d="M8 20h48M8 44h48" class="d4"/></svg>
+        <h2>Edit a picture</h2>
+        <p>Crop, rotate, fix the light and colours, add a filter. Your original stays untouched.</p>
+        <button class="btn primary" data-pick>Choose a picture</button>
+        <input type="file" accept="image/*,.heic,.heif" hidden>
+      </div>
+      <div id="ed-main" hidden>
+        <div class="ed-bar">
+          <button class="icon" data-a="rotl" title="Rotate left" aria-label="Rotate left"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v5h5"/></svg></button>
+          <button class="icon" data-a="rotr" title="Rotate right" aria-label="Rotate right"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+          <button class="icon" data-a="fliph" title="Flip horizontal" aria-label="Flip horizontal"><svg viewBox="0 0 24 24"><path d="M12 3v18M9 7L4 17h5zM15 7l5 10h-5z"/></svg></button>
+          <button class="icon" data-a="flipv" title="Flip vertical" aria-label="Flip vertical"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 9L17 4v5zM7 15l10 5v-5z"/></svg></button>
+          <button class="btn sm" data-a="crop" aria-pressed="false">Crop</button>
+          <button class="btn sm" data-a="compare">Hold to compare</button>
+          <span class="grow"></span>
+          <button class="btn sm ghost" data-a="reset">Reset</button>
+          <button class="btn sm ghost" data-a="open">Open another</button>
+        </div>
+        <div class="chips" id="ed-aspects" hidden>
+          <button data-r="free" aria-pressed="true">Free</button>
+          <button data-r="orig">Original</button>
+          <button data-r="1">Square</button>
+          <button data-r="1.3333">4:3</button>
+          <button data-r="1.5">3:2</button>
+          <button data-r="1.7778">16:9</button>
+          <button data-r="0.8">4:5</button>
+          <button data-r="0.5625">9:16</button>
+        </div>
+        <div class="stage" id="ed-stage">
+          <canvas id="ed-canvas"></canvas>
+          <div class="crop" id="ed-crop" hidden>
+            <div class="box" data-c="move"><i data-c="0"></i><i data-c="1"></i><i data-c="2"></i><i data-c="3"></i></div>
+          </div>
+          <span class="badge" id="ed-badge" hidden>Original</span>
+        </div>
+      </div>
+    </div>
+    <aside class="panel" id="ed-panel">
+      <h3>Light &amp; colour</h3>
+      <div id="ed-sliders"></div>
+      <h3>Filter</h3>
+      <div class="filters" id="ed-filters"></div>
+      <h3>Save</h3>
+      <label class="field">Format
+        <select id="ed-format"></select>
+      </label>
+      <label class="field" id="ed-q-row">Quality <output id="ed-q-val">90%</output>
+        <input type="range" id="ed-q" min="30" max="100" value="90">
+      </label>
+      <label class="field">Size <output id="ed-px"></output>
+        <select id="ed-scale">
+          <option value="1">100%</option>
+          <option value="0.75">75%</option>
+          <option value="0.5">50%</option>
+          <option value="0.25">25%</option>
+        </select>
+      </label>
+      <button class="btn primary go" id="ed-go" disabled>Save picture</button>
+      <p class="status" role="status"></p>
+      <div class="results" hidden></div>
+    </aside>
+  </section>
+
+  <!-- PDF TOOLS -->
+  <section class="tool" id="tool-pdf" hidden>
+    <div class="work">
+      <div class="seg wide" id="pdf-mode">
+        <button type="button" data-v="merge" aria-pressed="true">Merge PDFs</button>
+        <button type="button" data-v="extract">PDF to pictures</button>
+        <button type="button" data-v="pics">Pictures to PDF</button>
+      </div>
+      <div class="drop" id="pdf-drop">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M30 8H14a4 4 0 0 0-4 4v34a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4V16z" class="d1"/><path d="M40 14H24a4 4 0 0 0-4 4v34a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4V22z" class="d2"/><path d="M27 32h14M27 39h14M27 46h9" class="d4"/></svg>
+        <h2 id="pdf-title">Merge PDFs</h2>
+        <p id="pdf-sub">Join several PDFs into one, in the order you choose.</p>
+        <button class="btn primary" data-pick>Choose PDFs</button>
+        <input type="file" accept="application/pdf,.pdf" multiple hidden>
+      </div>
+      <div class="list-wrap" hidden>
+        <div class="list-head">
+          <b class="count"></b>
+          <div class="row">
+            <button class="btn sm" data-add>Add more</button>
+            <button class="btn sm ghost" data-clear>Clear</button>
+          </div>
+        </div>
+        <ul class="files" id="pdf-list"></ul>
+      </div>
+    </div>
+    <aside class="panel">
+      <div id="pdf-merge-opts">
+        <label class="field">File name
+          <input type="text" id="pdf-name" placeholder="Combined" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="hint">Pages keep their original size and quality.</p>
+      </div>
+      <div id="pdf-extract-opts" hidden>
+        <label class="field">Picture format
+          <select id="pdf-fmt">
+            <option value="image/jpeg">JPEG (smaller)</option>
+            <option value="image/png">PNG (sharpest)</option>
+          </select>
+        </label>
+        <label class="field">Resolution
+          <select id="pdf-scale">
+            <option value="1">Screen (72 dpi)</option>
+            <option value="2" selected>Standard (144 dpi)</option>
+            <option value="3">Print (216 dpi)</option>
+          </select>
+        </label>
+        <p class="hint">Every page becomes its own picture.</p>
+      </div>
+      <button class="btn primary go" id="pdf-go" disabled>Merge</button>
+      <div class="progress" hidden><i></i></div>
+      <p class="status" role="status"></p>
+      <div class="results" hidden></div>
+    </aside>
+  </section>
+
+  <!-- VIDEO -->
+  <section class="tool" id="tool-video" hidden>
+    <div class="work">
+      <div class="drop" id="vid-drop">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="48" height="36" rx="5" class="d1"/><path d="M27 24v16l13-8z" class="d3"/><path d="M8 22h48M8 42h48" class="d4"/></svg>
+        <h2>Convert a video</h2>
+        <p>Shrink a video, trim it, turn it into a GIF or save its sound. Best for short clips.</p>
+        <button class="btn primary" data-pick>Choose a video</button>
+        <input type="file" accept="video/*" hidden>
+      </div>
+      <div id="vid-main" hidden>
+        <video id="vid-preview" controls playsinline preload="metadata"></video>
+        <div class="trim">
+          <div class="trim-head"><b>Trim</b><span id="vid-keep"></span><button class="btn sm ghost" id="vid-all" hidden>Keep all</button></div>
+          <label class="trow"><span>Start</span><input type="range" id="vid-start" min="0" max="1" step="0.05" value="0"><output id="vid-start-t">0:00.0</output><button class="btn sm" data-set="start">Use current</button></label>
+          <label class="trow"><span>End</span><input type="range" id="vid-end" min="0" max="1" step="0.05" value="1"><output id="vid-end-t">0:00.0</output><button class="btn sm" data-set="end">Use current</button></label>
+        </div>
+        <p class="hint" id="vid-info"></p>
+      </div>
+    </div>
+    <aside class="panel">
+      <div class="seg" id="vid-mode">
+        <button type="button" data-v="convert" aria-pressed="true">Convert</button>
+        <button type="button" data-v="gif">GIF</button>
+        <button type="button" data-v="audio">Sound</button>
+      </div>
+      <div id="vid-convert-opts">
+        <label class="field">Size
+          <select id="vid-size">
+            <option value="0">Original</option>
+            <option value="1080">1080p</option>
+            <option value="720" selected>720p</option>
+            <option value="480">480p</option>
+          </select>
+        </label>
+        <label class="field">Quality
+          <select id="vid-quality">
+            <option value="0.14">High</option>
+            <option value="0.08" selected>Medium</option>
+            <option value="0.04">Small file</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="vid-mute"> Remove sound</label>
+        <p class="hint" id="vid-fmt-hint"></p>
+      </div>
+      <div id="vid-gif-opts" hidden>
+        <label class="field">Width
+          <select id="vid-gw">
+            <option value="240">240 px</option>
+            <option value="320">320 px</option>
+            <option value="480" selected>480 px</option>
+            <option value="640">640 px</option>
+          </select>
+        </label>
+        <label class="field">Smoothness
+          <select id="vid-fps">
+            <option value="8">8 frames a second</option>
+            <option value="12" selected>12 frames a second</option>
+            <option value="15">15 frames a second</option>
+          </select>
+        </label>
+        <p class="hint" id="vid-gif-hint"></p>
+      </div>
+      <div id="vid-audio-opts" hidden>
+        <p class="hint">Saves the sound of the trimmed part as a WAV file, which plays everywhere. Works best with videos under about 200 MB.</p>
+      </div>
+      <button class="btn primary go" id="vid-go" disabled>Convert video</button>
+      <button class="btn ghost" id="vid-cancel" hidden>Cancel</button>
+      <div class="progress" hidden><i></i></div>
+      <p class="status" role="status"></p>
+      <div class="results" hidden></div>
+    </aside>
+  </section>
+</main>
+
+<div class="dropcover" id="dropcover" hidden>Drop to add</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
