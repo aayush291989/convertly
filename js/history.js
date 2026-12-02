@@ -1,6 +1,7 @@
 // History: every file Convertly makes is kept in this browser's own storage (IndexedDB),
 // so people can find, save or share it again later. Nothing is uploaded.
-import { $, $$, esc, fmtBytes, plural, download, canShare, share, makeCanvas, freeCanvas, toBlob, pdfjs, nextFrame } from './util.js';
+import { saveAs, viewFile } from './files.js';
+import { $, $$, esc, fmtBytes, plural, canShare, share, makeCanvas, freeCanvas, toBlob, pdfjs, nextFrame } from './util.js';
 
 const DB = 'convertly-history', META = 'meta', BLOBS = 'blobs';
 const PREF = 'convertly-keep-history';
@@ -201,6 +202,7 @@ function render() {
       <button class="th" data-a="open" aria-label="Open ${esc(m.name)}">${thumb}</button>
       <span class="nm"><b>${esc(m.name)}</b><small>${esc(kindLabel(m))} · ${fmtBytes(m.size)} · ${esc(m.tool || '')} · ${time}</small></span>
       <span class="acts">
+        <button data-a="open" aria-label="Open ${esc(m.name)}" title="Open"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <button data-a="save" aria-label="Save ${esc(m.name)}" title="Save"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
         ${sharable ? `<button data-a="share" aria-label="Share ${esc(m.name)}" title="Share"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg></button>` : ''}
         <button data-a="del" aria-label="Delete ${esc(m.name)}" title="Delete"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>
@@ -217,28 +219,8 @@ async function onAction(e) {
     if (b.dataset.a === 'del') { await remove([id]); list = list.filter(x => x.id !== id); render(); note(); return; }
     const blob = await getBlob(id);
     if (!blob) throw new Error('This file is no longer on this device.');
-    if (b.dataset.a === 'save') download(blob, m.name);
+    if (b.dataset.a === 'save') await saveAs(blob, m.name);
     if (b.dataset.a === 'share') await share([{ blob, name: m.name }]);
-    if (b.dataset.a === 'open') open(blob, m);
+    if (b.dataset.a === 'open') await viewFile(blob, m.name);
   } catch (err) { st.textContent = err.message; st.classList.add('bad'); }
-}
-
-/** Shows a file full screen: pictures, videos and sound play here; PDFs open in the browser's viewer. */
-function open(blob, m) {
-  const url = URL.createObjectURL(blob);
-  if (m.type === 'application/pdf') {
-    const w = window.open(url, '_blank');
-    if (!w) download(blob, m.name);
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    return;
-  }
-  const dlg = $('#hist-view'), body = $('.view-body', dlg);
-  body.innerHTML = m.type.startsWith('image/') ? `<img src="${url}" alt="${esc(m.name)}">`
-    : m.type.startsWith('video/') ? `<video src="${url}" controls playsinline autoplay></video>`
-    : m.type.startsWith('audio/') ? `<audio src="${url}" controls autoplay></audio>`
-    : `<p>No preview for this file. Use Save.</p>`;
-  $('.view-name', dlg).textContent = m.name;
-  dlg.onclose = () => { body.innerHTML = ''; URL.revokeObjectURL(url); };
-  dlg.showModal();
-  document.activeElement?.blur();
 }

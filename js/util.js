@@ -1,3 +1,4 @@
+import { saveAs, viewFile } from './files.js';
 // Shared helpers for every tool.
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -198,14 +199,16 @@ export function showResults(box, outs, title, zipName = 'Convertly') {
     <ul class="res-list">${outs.map((o, i) => `
       <li>${o.thumb ? `<img src="${o.thumb}" alt="">` : `<span class="ph">${esc((o.name.split('.').pop() || '').toUpperCase())}</span>`}
         <span class="nm"><span>${esc(o.name)}</span><small>${fmtBytes(o.blob.size)}</small></span>
-        <button class="btn sm primary" data-a="save" data-i="${i}">Save</button></li>`).join('')}
+        <span class="res-acts"><button class="btn sm" data-a="open" data-i="${i}">Open</button><button class="btn sm primary" data-a="save" data-i="${i}">Save</button></span></li>`).join('')}
     </ul>`;
   box.onclick = async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
     try {
-      if (b.dataset.a === 'save') download(outs[+b.dataset.i].blob, outs[+b.dataset.i].name);
+      const o = outs[+b.dataset.i];
+      if (b.dataset.a === 'open') await viewFile(o.blob, o.name);
+      if (b.dataset.a === 'save') await saveAs(o.blob, o.name);
       if (b.dataset.a === 'share') await share(outs);
-      if (b.dataset.a === 'zip') { b.disabled = true; b.textContent = 'Zipping…'; download(await zip(outs), `${zipName}.zip`); b.disabled = false; b.textContent = 'Save all (.zip)'; }
+      if (b.dataset.a === 'zip') { b.disabled = true; b.textContent = 'Zipping…'; const z = await zip(outs); b.disabled = false; b.textContent = 'Save all (.zip)'; await saveAs(z, `${zipName}.zip`); }
     } catch (err) { b.disabled = false; alertIn(box, err.message); }
   };
 }

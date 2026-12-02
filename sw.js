@@ -1,8 +1,8 @@
 // Offline support: keep the app's files on the device. Bump VERSION when files change.
-const VERSION = 'convertly-v7';
+const VERSION = 'convertly-v8';
 const FILES = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
-  'js/app.js', 'js/util.js', 'js/images.js', 'js/editor.js', 'js/pdftools.js', 'js/video.js', 'js/adjust.js', 'js/detect.js', 'js/history.js',
+  'js/app.js', 'js/util.js', 'js/images.js', 'js/editor.js', 'js/pdftools.js', 'js/video.js', 'js/adjust.js', 'js/detect.js', 'js/history.js', 'js/files.js',
   'vendor/pdf-lib.min.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'vendor/gifenc.esm.js', 'vendor/fflate.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
