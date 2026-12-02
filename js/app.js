@@ -1,11 +1,13 @@
 // App shell: tabs, whole-window drag and drop, offline support.
-import { $, $$ } from './util.js';
+import { $, $$, onResults } from './util.js';
 import * as images from './images.js';
 import * as editor from './editor.js';
 import * as pdf from './pdftools.js';
 import * as video from './video.js';
+import * as hist from './history.js';
 
-const tools = { images, edit: editor, pdf, video };
+const tools = { images, edit: editor, pdf, video, history: hist };
+const LABELS = { images: 'Convert', edit: 'Edit', pdf: 'PDF', video: 'Video' };
 const started = new Set();
 let current = 'images';
 
@@ -15,6 +17,7 @@ function show(name) {
   for (const key of Object.keys(tools)) $(`#tool-${key}`).hidden = key !== name;
   $$('.tabs a').forEach(a => a.dataset.tab === name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (!started.has(name)) { started.add(name); tools[name].init($(`#tool-${name}`), { go }); }
+  else tools[name].shown?.();
 }
 function go(name, payload) {
   if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
@@ -23,6 +26,9 @@ function go(name, payload) {
 }
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 show(location.hash.slice(1) || 'images');
+
+// Every finished file is also kept in History, on this device.
+onResults.fn = outs => hist.keep(outs, LABELS[current] || '');
 
 // Files dropped anywhere on the window go to the open tool.
 const cover = $('#dropcover');

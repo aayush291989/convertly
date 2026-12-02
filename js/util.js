@@ -2,7 +2,7 @@
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const fmtBytes = n => n < 1024 ? `${n} B` : n < 1048576 ? `${Math.round(n / 1024)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+export const fmtBytes = n => n < 1024 ? `${Math.round(n)} B` : n < 1048576 ? `${Math.round(n / 1024)} KB` : n < 1073741824 ? `${(n / 1048576).toFixed(1)} MB` : `${(n / 1073741824).toFixed(1)} GB`;
 export const fmtTime = s => { s = Math.max(0, s || 0); const m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(1).padStart(4, '0')}`; };
 export const baseName = n => n.replace(/\.[^.]+$/, '') || 'file';
 export const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -178,9 +178,15 @@ export async function zip(outs) {
   return new Blob([zipSync(entries)], { type: 'application/zip' });
 }
 
+/** Called with every set of finished files (History keeps them). Returns a promise of true if kept. */
+export const onResults = { fn: null };
+
 /** Shows finished files with Save / Share buttons, plus "Save all as .zip" for several. */
 export function showResults(box, outs, title, zipName = 'Convertly') {
   box.hidden = false;
+  onResults.fn?.(outs).then(kept => {
+    if (kept && box.isConnected && !box.hidden) box.insertAdjacentHTML('beforeend', '<p class="res-note">Also kept in <a href="#history">History</a> on this device.</p>');
+  }).catch(() => {});
   const sharable = canShare(outs);
   box.innerHTML = `
     <div class="res-head"><b>${esc(title)}</b>
