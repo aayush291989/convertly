@@ -1,5 +1,6 @@
 // App shell: tabs, whole-window drag and drop, offline support.
-import { $, $$ } from './util.js';
+import { $, $$, esc } from './util.js';
+import { CHANGES, LATEST } from './changes.js';
 import * as images from './images.js';
 import * as editor from './editor.js';
 import * as pdf from './pdftools.js';
@@ -67,4 +68,30 @@ installBtn.onclick = async () => {
   $('#ih-steps').innerHTML = steps.map(s => `<li>${s}</li>`).join('');
   $('#install-help').showModal();
 };
+}
+
+// What's new: the history of changes, with a dot until the latest one has been seen.
+const SEEN = 'convertly-seen-version';
+const store = { get() { try { return localStorage.getItem(SEEN); } catch { return null; } }, set(v) { try { localStorage.setItem(SEEN, v); } catch {} } };
+const newer = (a, b) => { const x = a.split('.').map(Number), y = (b || '0').split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+let seen = store.get();
+if (seen == null) {
+  // People who used Convertly before this list existed have seen up to 1.4; brand-new visitors have nothing "new" yet.
+  seen = navigator.serviceWorker?.controller ? '1.4' : LATEST;
+  store.set(seen);
+}
+const newsBtn = $('#news');
+if (newsBtn) {
+  $('.dot', newsBtn).hidden = !newer(LATEST, seen);
+  newsBtn.onclick = () => {
+    const fmt = d => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+    $('#news-list').innerHTML = CHANGES.map(c => `<section>
+      <h3><span class="ver">v${esc(c.version)}</span>${esc(c.title)}${newer(c.version, seen) ? '<span class="new">New</span>' : ''}<time datetime="${c.date}">${fmt(c.date)}</time></h3>
+      <ul>${c.items.map(i => `<li>${i}</li>`).join('')}</ul></section>`).join('');
+    $('#news-sheet').showModal();
+    $('#news-list').scrollTop = 0;
+    document.activeElement?.blur();
+    store.set(LATEST); seen = LATEST;
+    $('.dot', newsBtn).hidden = true;
+  };
 }
