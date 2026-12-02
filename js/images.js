@@ -1,6 +1,7 @@
 // Convert pictures to JPEG / PNG / WEBP, or into PDF.
+import { adjustPhoto, renderAdjusted, isPlain } from './adjust.js';
 import { $, $$, esc, FORMATS, canEncode, loadImage, drawImage, toBlob, freeCanvas, pageLayout, pdfLib, hookPicker, hookDrop,
-  isImage, fileRow, listActions, showResults, ui, fmtBytes, baseName, plural, cleanName, nextFrame } from './util.js';
+  isImage, fileRow, ICON, listActions, showResults, ui, fmtBytes, baseName, plural, cleanName, nextFrame } from './util.js';
 
 let root, formats = [], busy = false, U;
 const items = [];
@@ -16,6 +17,10 @@ export async function init(el) {
   $('[data-clear]', root).onclick = () => { items.forEach(i => URL.revokeObjectURL(i.url)); items.length = 0; U.clear(); render(); };
   $('[data-sort]', root).onclick = () => { items.sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true })); render(); };
   listActions($('#img-list'), items, render);
+  $('#img-list').addEventListener('click', e => {
+    const hit = e.target.closest('button[data-a=adjust], img.tap'); if (!hit || busy) return;
+    adjust(items[+hit.closest('li').dataset.i]);
+  });
 
   // PDF first: it's what most people come for.
   formats = [PDF];
@@ -84,9 +89,12 @@ function render() {
   $('#img-drop').hidden = has;
   $('.list-wrap', root).hidden = !has;
   $('.count', root).textContent = plural(items.length, 'picture');
-  $('#img-list').innerHTML = items.map((it, i) => fileRow(i, items.length, it.url, it.file.name,
+  $('#img-list').innerHTML = items.map((it, i) => fileRow(i, items.length, it.thumb || it.url, it.file.name,
     [it.w ? `${it.w}×${it.h}` : '', fmtBytes(it.file.size)].filter(Boolean).join(' · '),
-    it.state ? ` · <span class="st ${it.state.startsWith('✓') ? '' : 'bad'}">${esc(it.state)}</span>` : '')).join('');
+    (it.adj ? ' · <span class="tag">Adjusted</span>' : '')
+      + (it.state ? ` · <span class="st ${it.state.startsWith('✓') ? '' : 'bad'}">${esc(it.state)}</span>` : ''),
+    it.w ? `<button data-a="adjust" class="adj-b${it.adj ? ' set' : ''}" aria-label="Adjust corners of ${esc(it.file.name)}" title="Adjust corners">${ICON.adjust}</button>` : ''))
+    .join('').replace(/<img src/g, '<img class="tap" title="Adjust corners" src');
   const f = fmt(), one = $('#img-pdf-mode').value === 'one';
   $('#img-go').disabled = !has || busy;
   $('#img-go').textContent = busy ? 'Working…'
@@ -123,7 +131,7 @@ async function convert() {
         U.progress(i / list.length);
         try {
           const blob = f === PDF ? await buildPdf([it], q, maxSide) : await convertOne(it, f, q, maxSide);
-          outs.push({ blob, name: `${baseName(it.file.name)}.${f.ext}`, thumb: f === PDF ? null : it.url });
+          outs.push({ blob, name: `${baseName(it.file.name)}.${f.ext}`, thumb: f === PDF ? null : it.thumb || it.url });
           it.state = `✓ ${fmtBytes(blob.size)}`;
         } catch (e) { failed.push(it.file.name); it.state = e.message; }
         render();
@@ -140,10 +148,40 @@ async function convert() {
   }
 }
 
-async function convertOne(it, f, q, maxSide) {
+/** Drag the corners onto a page photographed at an angle; it gets flattened when converting. */
+async function adjust(it) {
+  let res;
+  try { res = await adjustPhoto(it.file, it.adj); } catch (e) { U.say(e.message, true); return; }
+  if (!res) return;
+  it.adj = isPlain(res) ? null : res;
+  if (it.thumb) { URL.revokeObjectURL(it.thumb); it.thumb = null; }
+  if (it.adj) {
+    const { img, url, w, h } = await loadImage(it.file);
+    const c = renderAdjusted(img, w, h, it.adj, 240);
+    URL.revokeObjectURL(url);
+    it.thumb = URL.createObjectURL(await toBlob(c, 'image/jpeg', 0.8));
+    freeCanvas(c);
+  }
+  it.state = '';
+  U.clear();
+  render();
+}
+
+/** The picture ready to save: adjusted if the person set corners, scaled to the chosen size. */
+async function pictureCanvas(it, maxSide, white) {
   const { img, url, w, h } = await loadImage(it.file);
-  const c = drawImage(img, w, h, maxSide, f.white);
-  URL.revokeObjectURL(url);
+  try {
+    if (!it.adj) return drawImage(img, w, h, maxSide, white);
+    const c = renderAdjusted(img, w, h, it.adj, maxSide);
+    if (!white) return c;
+    const out = drawImage(c, c.width, c.height, 0, true);
+    freeCanvas(c);
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function convertOne(it, f, q, maxSide) {
+  const c = await pictureCanvas(it, maxSide, f.white);
   try { return await toBlob(c, f.type, f.lossy ? q : undefined); } finally { freeCanvas(c); }
 }
 
@@ -154,9 +192,8 @@ async function buildPdf(list, q, maxSide, step) {
   const opts = pdfOptions();
   for (let i = 0; i < list.length; i++) {
     step?.(i);
-    const { img, url, w, h } = await loadImage(list[i].file);
-    const c = drawImage(img, w, h, maxSide || 4000, true);
-    URL.revokeObjectURL(url);
+    const c = await pictureCanvas(list[i], maxSide || 4000, true);
+    const w = c.width, h = c.height;
     const jpg = await doc.embedJpg(new Uint8Array(await (await toBlob(c, 'image/jpeg', q)).arrayBuffer()));
     freeCanvas(c);
     const L = pageLayout(w, h, opts);

@@ -224,13 +224,14 @@ export const ICON = {
   up: '<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
   down: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
   del: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  adjust: '<svg viewBox="0 0 24 24"><path d="M5 7l13-2 1 13-14 1z"/><circle cx="5" cy="7" r="1.6"/><circle cx="18" cy="5" r="1.6"/><circle cx="19" cy="18" r="1.6"/><circle cx="5" cy="19" r="1.6"/></svg>',
 };
-export function fileRow(i, count, thumb, name, detail, state = '') {
+export function fileRow(i, count, thumb, name, detail, state = '', extra = '') {
   return `<li data-i="${i}">
     <span class="n">${i + 1}</span>
     ${thumb ? `<img src="${thumb}" alt="" loading="lazy">` : `<span class="ph">${esc((name.split('.').pop() || '').toUpperCase())}</span>`}
     <span class="nm"><b>${esc(name)}</b><small>${esc(detail)}${state}</small></span>
-    <span class="acts">
+    <span class="acts">${extra}
       <button data-a="up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${ICON.up}</button>
       <button data-a="down" aria-label="Move down" ${i === count - 1 ? 'disabled' : ''}>${ICON.down}</button>
       <button data-a="del" aria-label="Remove">${ICON.del}</button>
