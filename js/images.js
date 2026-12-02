@@ -1,5 +1,6 @@
 // Convert pictures to JPEG / PNG / WEBP, or into PDF.
 import { adjustPhoto, renderAdjusted, isPlain } from './adjust.js';
+import { findPage } from './detect.js';
 import { $, $$, esc, FORMATS, canEncode, loadImage, drawImage, toBlob, freeCanvas, pageLayout, pdfLib, hookPicker, hookDrop,
   isImage, fileRow, ICON, listActions, showResults, ui, fmtBytes, baseName, plural, cleanName, nextFrame } from './util.js';
 
@@ -15,6 +16,7 @@ export async function init(el) {
   hookDrop($('.list-wrap', root), isImage, add);
   $('[data-add]', root).onclick = () => $('input[type=file]', root).click();
   $('[data-clear]', root).onclick = () => { items.forEach(i => URL.revokeObjectURL(i.url)); items.length = 0; U.clear(); render(); };
+  $('[data-straighten]', root).onclick = straightenAll;
   $('[data-sort]', root).onclick = () => { items.sort((a, b) => a.file.name.localeCompare(b.file.name, undefined, { numeric: true })); render(); };
   listActions($('#img-list'), items, render);
   $('#img-list').addEventListener('click', e => {
@@ -97,6 +99,7 @@ function render() {
     .join('').replace(/<img src/g, '<img class="tap" title="Adjust corners" src');
   const f = fmt(), one = $('#img-pdf-mode').value === 'one';
   $('#img-go').disabled = !has || busy;
+  $('[data-straighten]', root).disabled = !has || busy;
   $('#img-go').textContent = busy ? 'Working…'
     : !has ? (f === PDF ? 'Make PDF' : 'Convert')
     : f === PDF ? (one ? `Make PDF · ${plural(items.length, 'page')}` : `Make ${plural(items.length, 'PDF')}`)
@@ -148,20 +151,51 @@ async function convert() {
   }
 }
 
+/** Finds the page in every picture not yet adjusted, and straightens it. */
+async function straightenAll() {
+  if (busy || !items.length) return;
+  busy = true; U.clear(); U.progress(0); render();
+  const btn = $('[data-straighten]', root); btn.textContent = 'Looking…';
+  let found = 0, tried = 0;
+  const todo = items.filter(it => !it.adj && it.w);   // skip ones already adjusted or that couldn’t be opened
+  try {
+    for (const it of todo) {
+      try {
+        const { img, url, w, h } = await loadImage(it.file);
+        const c = drawImage(img, w, h, 1100);
+        URL.revokeObjectURL(url);
+        const page = findPage(c);
+        freeCanvas(c);
+        tried++;
+        if (page) { it.adj = { turns: 0, pts: page.pts }; await setThumb(it); found++; }
+      } catch { /* a picture that can't be opened is reported when converting */ }
+      U.progress(tried / todo.length); render();
+      await nextFrame();
+    }
+    const left = items.length - items.filter(i => i.adj).length;
+    U.say(!todo.length ? 'All pictures are already adjusted. Tap one to check its corners.'
+      : found ? `Straightened ${found} of ${plural(todo.length, 'picture')}.${left ? ` Tap any picture to set its corners by hand.` : ' Tap a picture to check its corners.'}`
+      : 'Couldn’t find page edges in these pictures. Tap a picture to drag its corners by hand.', !found && todo.length > 0);
+  } finally { busy = false; btn.textContent = 'Straighten all'; U.progress(null); render(); }
+}
+
+async function setThumb(it) {
+  if (it.thumb) { URL.revokeObjectURL(it.thumb); it.thumb = null; }
+  if (!it.adj) return;
+  const { img, url, w, h } = await loadImage(it.file);
+  const c = renderAdjusted(img, w, h, it.adj, 240);
+  URL.revokeObjectURL(url);
+  it.thumb = URL.createObjectURL(await toBlob(c, 'image/jpeg', 0.8));
+  freeCanvas(c);
+}
+
 /** Drag the corners onto a page photographed at an angle; it gets flattened when converting. */
 async function adjust(it) {
   let res;
   try { res = await adjustPhoto(it.file, it.adj); } catch (e) { U.say(e.message, true); return; }
   if (!res) return;
   it.adj = isPlain(res) ? null : res;
-  if (it.thumb) { URL.revokeObjectURL(it.thumb); it.thumb = null; }
-  if (it.adj) {
-    const { img, url, w, h } = await loadImage(it.file);
-    const c = renderAdjusted(img, w, h, it.adj, 240);
-    URL.revokeObjectURL(url);
-    it.thumb = URL.createObjectURL(await toBlob(c, 'image/jpeg', 0.8));
-    freeCanvas(c);
-  }
+  await setThumb(it);
   it.state = '';
   U.clear();
   render();

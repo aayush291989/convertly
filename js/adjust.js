@@ -1,6 +1,7 @@
 // Straighten a photo of a page: drag four corners onto the page's edges, and the picture is
 // flattened into a rectangle (a perspective correction, like a document scanner).
 import { $, loadImage, makeCanvas, freeCanvas, MAX_AREA } from './util.js';
+import { findPage } from './detect.js';
 
 export const FULL = () => [[0, 0], [1, 0], [1, 1], [0, 1]];
 export const isPlain = a => !a || (a.turns % 4 === 0 && a.pts.every((p, i) => p[0] === FULL()[i][0] && p[1] === FULL()[i][1]));
@@ -119,7 +120,7 @@ function build() {
     </div>
     <footer class="adj-bar">
       <button class="tool-b" data-a="rotl" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v5h5"/></svg><span>Turn</span></button>
-      <p class="adj-hint">Drag the 4 corners onto the edges of the page</p>
+      <button class="tool-b" data-a="auto" aria-label="Find the page automatically"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M12 8.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg><span>Find page</span></button>
       <button class="tool-b" data-a="reset" aria-label="Use the whole photo"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Whole</span></button>
     </footer>`;
   document.body.appendChild(dlg);
@@ -131,7 +132,8 @@ function build() {
     if (a === 'cancel') finish(null);
     if (a === 'done') finish({ turns: ((state.turns % 4) + 4) % 4, pts: state.pts.map(p => p.slice()) });
     if (a === 'rotl') { state.turns -= 1; state.pts = state.pts.map(([x, y]) => [y, 1 - x]); state.pts = [1, 2, 3, 0].map(i => state.pts[i]); preview(); }
-    if (a === 'reset') { state.pts = FULL(); draw(); }
+    if (a === 'reset') { state.pts = FULL(); draw(); say('Using the whole photo. Drag the corners to straighten a page.'); }
+    if (a === 'auto') autoFind(true);
   });
   dlg.addEventListener('cancel', e => { e.preventDefault(); finish(null); });
 
@@ -222,6 +224,15 @@ function finish(result) {
 }
 
 /** Opens the corner screen for a file. Resolves to { turns, pts } or null if cancelled. */
+function say(text) { const m = $('.adj-msg', dlg); m.textContent = text; m.hidden = !text; }
+
+/** Looks for the page and moves the corners onto it. */
+function autoFind(asked) {
+  const found = findPage(canvas);
+  if (found) { state.pts = found.pts; draw(); say('Found the page. Check the corners, then tap Done.'); }
+  else say(asked ? 'Couldn’t find the page’s edges here. Drag the corners onto them.' : 'Drag the 4 corners onto the edges of the page.');
+}
+
 export async function adjustPhoto(file, current) {
   if (!dlg) build();
   state = current ? { turns: current.turns, pts: current.pts.map(p => p.slice()) } : { turns: 0, pts: FULL() };
@@ -230,5 +241,6 @@ export async function adjustPhoto(file, current) {
   dlg.showModal();
   document.activeElement?.blur();   // no focus ring on Cancel when it opens
   preview();
+  if (current) say('Drag the corners to change them.'); else autoFind(false);
   return new Promise(res => { done = res; });
 }
